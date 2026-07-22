@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Reports - Zenith{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h2>Reports (saved searches)</h2>
+    {% if saved %}
+    <table class="event-table">
+      <tr><th>Name</th><th>Query</th><th>Created</th><th></th><th></th></tr>
+      {% for s in saved %}
+      <tr>
+        <td>{{ s.name }}</td>
+        <td class="msg">{{ s.query }}</td>
+        <td>{{ s.created_at }}</td>
+        <td><a href="{{ url_for('search', q=s.query) }}">Run</a></td>
+        <td>
+          <form method="post" action="{{ url_for('delete_report', search_id=s.id) }}">
+            <button type="submit" class="icon-btn">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty">No saved reports yet. Run a search and use "Save as report".</p>
+    {% endif %}
+  </section>
+{% endblock %}

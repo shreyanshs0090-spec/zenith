@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Search - Zenith{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h2>Search</h2>
+    <form class="search-form" method="get" action="{{ url_for('search') }}">
+      <input type="text" name="q" class="search-bar" value="{{ q }}"
+             placeholder="source=syslog severity=warning | stats count by host" autofocus>
+      <button type="submit">Search</button>
+    </form>
+    <p class="hint">
+      Examples:
+      <code>error OR failed</code> &middot;
+      <code>source=syslog host=192.168.1.*</code> &middot;
+      <code>* | stats count by source</code> &middot;
+      <code>* | timechart span=1h count by severity</code> &middot;
+      <code>* | top host limit=5</code> &middot;
+      <code>host=1.2.3.4 | lookup known_hosts.csv host AS ip OUTPUT hostname</code>
+    </p>
+
+    {% if saved %}
+    <div class="saved-quickload">
+      <span class="muted">Saved:</span>
+      {% for s in saved[:8] %}
+      <a href="{{ url_for('search', q=s.query) }}">{{ s.name }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  {% if error %}
+  <section class="panel">
+    <p class="error">Search error: {{ error }}</p>
+  </section>
+  {% elif result %}
+    {% if result.chart %}
+    <section class="panel">
+      <h2>Chart</h2>
+      <div id="chart-container" class="chart-container"></div>
+    </section>
+    <script src="{{ url_for('static', filename='charts.js') }}"></script>
+    <script>
+      Zenith.renderChart(document.getElementById('chart-container'),
+        {{ result.chart | tojson }}, 'line');
+    </script>
+    {% endif %}
+
+    <section class="panel">
+      <h2>Results ({{ result.rows|length }})</h2>
+      {% if result.rows %}
+      <div class="table-scroll">
+        <table class="event-table">
+          <tr>{% for c in result.columns %}<th>{{ c }}</th>{% endfor %}</tr>
+          {% for row in result.rows %}
+          <tr>
+            {% for c in result.columns %}
+            <td class="{{ 'msg' if c == 'message' else '' }}">{{ row.get(c) if row.get(c) is not none else '' }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+      {% else %}
+      <p class="empty">No results.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Save this search</h2>
+      <div class="save-forms">
+        <form method="post" action="{{ url_for('save_search') }}" class="inline-form">
+          <input type="hidden" name="query" value="{{ q }}">
+          <input type="text" name="name" placeholder="report name" required>
+          <button type="submit">Save as report</button>
+        </form>
+        <form method="post" action="{{ url_for('save_alert') }}" class="inline-form">
+          <input type="hidden" name="query" value="{{ q }}">
+          <input type="text" name="name" placeholder="alert name" required>
+          <select name="severity">
+            <option value="info">info</option>
+            <option value="warning" selected>warning</option>
+            <option value="critical">critical</option>
+          </select>
+          <label class="muted">every</label>
+          <input type="number" name="interval_seconds" value="300" min="60" style="width:80px">
+          <label class="muted">sec, if &ge;</label>
+          <input type="number" name="trigger_count" value="1" min="1" style="width:60px">
+          <label class="muted">results</label>
+          <button type="submit">Save as alert rule</button>
+        </form>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

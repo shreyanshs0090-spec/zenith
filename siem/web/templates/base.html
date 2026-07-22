@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Zenith{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🛡️ Zenith</div>
+    <nav>
+      <a href="{{ url_for('dashboard') }}">Overview</a>
+      <a href="{{ url_for('search') }}">Search</a>
+      <a href="{{ url_for('reports') }}">Reports</a>
+      <a href="{{ url_for('alerts') }}">Alerts</a>
+      <a href="{{ url_for('alert_rules') }}">Alert Rules</a>
+      <a href="{{ url_for('dashboards_page') }}">Dashboards</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

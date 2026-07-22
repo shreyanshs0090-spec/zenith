@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Zenith{% endblock %}
+{% block content %}
+  <section class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.total_events }}</div>
+      <div class="stat-label">Total Events</div>
+    </div>
+    <div class="stat-card {{ 'alert' if stats.open_alerts > 0 else '' }}">
+      <div class="stat-value">{{ stats.open_alerts }}</div>
+      <div class="stat-label">Open Alerts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.total_alerts }}</div>
+      <div class="stat-label">Total Alerts</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Events by source</h2>
+    <table class="mini-table">
+      <tr><th>Source</th><th>Count</th></tr>
+      {% for row in stats.by_source %}
+      <tr><td>{{ row.source }}</td><td>{{ row.n }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Recent alerts</h2>
+    {% if alerts %}
+    <table class="event-table">
+      <tr><th>Time</th><th>Rule</th><th>Severity</th><th>Title</th></tr>
+      {% for a in alerts %}
+      <tr class="sev-{{ a.severity }}">
+        <td>{{ a.ts }}</td>
+        <td>{{ a.rule }}</td>
+        <td><span class="badge badge-{{ a.severity }}">{{ a.severity }}</span></td>
+        <td>{{ a.title }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty">No alerts yet.</p>
+    {% endif %}
+    <a class="more-link" href="{{ url_for('alerts') }}">View all alerts &rarr;</a>
+  </section>
+
+  <section class="panel">
+    <h2>Recent events</h2>
+    {% if events %}
+    <table class="event-table">
+      <tr><th>Time</th><th>Source</th><th>Type</th><th>Message</th></tr>
+      {% for e in events %}
+      <tr class="sev-{{ e.severity }}">
+        <td>{{ e.ts }}</td>
+        <td>{{ e.source }}</td>
+        <td>{{ e.event_type }}</td>
+        <td class="msg">{{ e.message }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty">No events ingested yet.</p>
+    {% endif %}
+    <a class="more-link" href="{{ url_for('search') }}">Search all events &rarr;</a>
+  </section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Alerts - Zenith{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h2>Alerts</h2>
+    <div class="tabs">
+      <a class="{{ 'active' if status == 'open' else '' }}" href="{{ url_for('alerts', status='open') }}">Open</a>
+      <a class="{{ 'active' if status == 'acknowledged' else '' }}" href="{{ url_for('alerts', status='acknowledged') }}">Acknowledged</a>
+      <a class="{{ 'active' if status == 'all' else '' }}" href="{{ url_for('alerts', status='all') }}">All</a>
+    </div>
+    {% if alerts %}
+    <table class="event-table">
+      <tr><th>Time</th><th>Rule</th><th>Severity</th><th>Title</th><th>Description</th><th></th></tr>
+      {% for a in alerts %}
+      <tr class="sev-{{ a.severity }}">
+        <td>{{ a.ts }}</td>
+        <td>{{ a.rule }}</td>
+        <td><span class="badge badge-{{ a.severity }}">{{ a.severity }}</span></td>
+        <td>{{ a.title }}</td>
+        <td class="msg">{{ a.description }}</td>
+        <td>
+          {% if not a.acknowledged %}
+          <form method="post" action="{{ url_for('ack_alert', alert_id=a.id, status=status) }}">
+            <button type="submit">Acknowledge</button>
+          </form>
+          {% else %}
+          <span class="muted">acked</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty">No alerts in this view.</p>
+    {% endif %}
+  </section>
+{% endblock %}

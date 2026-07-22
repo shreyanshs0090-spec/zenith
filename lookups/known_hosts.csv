@@ -1,0 +1,6 @@
+ip,hostname,owner,zone
+192.168.1.1,gateway,network,trusted
+192.168.1.20,shrey-laptop,shrey,trusted
+192.168.1.30,nas01,shrey,trusted
+203.0.113.7,unknown-external,,untrusted
+198.51.100.99,unknown-external,,untrusted

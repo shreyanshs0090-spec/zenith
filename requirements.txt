@@ -1,0 +1,5 @@
+Flask==3.0.3
+PyYAML==6.0.2
+pywin32==306; sys_platform == "win32"
+pystray==0.19.5
+Pillow==10.4.0

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dashboards - Zenith{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h2>New panel</h2>
+    <form method="post" action="{{ url_for('create_dashboard_panel') }}" class="inline-form">
+      <input type="text" name="title" placeholder="panel title" required>
+      <input type="text" name="query" placeholder="SPL query, e.g. * | stats count by severity" required style="flex:1;min-width:280px">
+      <select name="chart_type">
+        <option value="bar">bar</option>
+        <option value="line">line</option>
+        <option value="pie">pie</option>
+        <option value="table">table</option>
+      </select>
+      <button type="submit">Add panel</button>
+    </form>
+  </section>
+
+  <script src="{{ url_for('static', filename='charts.js') }}"></script>
+  <div class="panel-grid">
+    {% for p in panels %}
+    <section class="panel">
+      <div class="panel-header">
+        <h2>{{ p.panel.title }}</h2>
+        <form method="post" action="{{ url_for('delete_dashboard_panel', panel_id=p.panel.id) }}">
+          <button type="submit" class="icon-btn">Remove</button>
+        </form>
+      </div>
+      {% if p.error %}
+      <p class="error">{{ p.error }}</p>
+      {% elif p.panel.chart_type == 'table' %}
+        {% if p.result and p.result.rows %}
+        <div class="table-scroll">
+          <table class="event-table">
+            <tr>{% for c in p.result.columns %}<th>{{ c }}</th>{% endfor %}</tr>
+            {% for row in p.result.rows[:20] %}
+            <tr>{% for c in p.result.columns %}<td>{{ row.get(c) if row.get(c) is not none else '' }}</td>{% endfor %}</tr>
+            {% endfor %}
+          </table>
+        </div>
+        {% else %}
+        <p class="empty">No data.</p>
+        {% endif %}
+      {% else %}
+        <div id="panel-chart-{{ p.panel.id }}" class="chart-container"></div>
+        <script>
+          Zenith.renderChart(document.getElementById('panel-chart-{{ p.panel.id }}'),
+            {{ p.chart_spec | tojson }}, '{{ p.panel.chart_type }}');
+        </script>
+      {% endif %}
+      <p class="muted">{{ p.panel.query }}</p>
+    </section>
+    {% endfor %}
+  </div>
+{% endblock %}

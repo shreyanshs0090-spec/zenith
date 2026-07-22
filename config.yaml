@@ -1,0 +1,53 @@
+# Zenith - Home SOC Lab SIEM configuration
+
+database:
+  path: data/siem.db
+
+web:
+  host: 127.0.0.1
+  port: 5000
+
+collectors:
+  windows_eventlog:
+    enabled: true
+    channels: ["Security", "System", "Application"]
+    poll_interval_seconds: 5
+
+  sysmon:
+    enabled: true
+    channel: "Microsoft-Windows-Sysmon/Operational"
+    poll_interval_seconds: 5
+
+  syslog:
+    enabled: true
+    udp_port: 5514
+    tcp_port: 5514
+    bind_host: "0.0.0.0"
+
+  file_tail:
+    enabled: true
+    paths:
+      - path: "logs/sample_auth.log"
+        format: "text"
+        source_name: "sample_auth"
+      - path: "logs/sample_app.jsonl"
+        format: "jsonl"
+        source_name: "sample_app"
+    poll_interval_seconds: 2
+
+rules:
+  brute_force_logon:
+    enabled: true
+    threshold: 5
+    window_seconds: 120
+  new_admin_account:
+    enabled: true
+  suspicious_process:
+    enabled: true
+  port_scan:
+    enabled: true
+    distinct_ports_threshold: 15
+    window_seconds: 60
+  source_silent:
+    enabled: true
+    silence_minutes: 15

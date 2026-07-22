@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Alert Rules - Zenith{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h2>Scheduled alert rules</h2>
+    <p class="hint">
+      Any SPL query can become an alert: it runs on a schedule, and fires an
+      alert (visible on the Alerts page) whenever it returns at least the
+      configured number of results. This generalizes the built-in detections
+      (brute-force, port scan, etc.) to anything you can express as a search.
+    </p>
+    {% if defs %}
+    <table class="event-table">
+      <tr><th>Name</th><th>Query</th><th>Interval</th><th>Trigger</th><th>Severity</th><th>Last run</th><th>Status</th><th></th></tr>
+      {% for d in defs %}
+      <tr>
+        <td>{{ d.name }}</td>
+        <td class="msg">{{ d.query }}</td>
+        <td>{{ d.interval_seconds }}s</td>
+        <td>&ge;{{ d.trigger_count }} results</td>
+        <td><span class="badge badge-{{ d.severity }}">{{ d.severity }}</span></td>
+        <td>{{ d.last_run or 'never' }}</td>
+        <td class="{{ 'toggle-on' if d.enabled else 'toggle-off' }}">{{ 'enabled' if d.enabled else 'disabled' }}</td>
+        <td>
+          <form method="post" action="{{ url_for('run_alert_rule', def_id=d.id) }}" style="display:inline">
+            <button type="submit" class="icon-btn">Run now</button>
+          </form>
+          <form method="post" action="{{ url_for('toggle_alert_rule', def_id=d.id) }}" style="display:inline">
+            <button type="submit" class="icon-btn">{{ 'Disable' if d.enabled else 'Enable' }}</button>
+          </form>
+          <form method="post" action="{{ url_for('delete_alert_rule', def_id=d.id) }}" style="display:inline">
+            <button type="submit" class="icon-btn">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty">No alert rules yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>New alert rule</h2>
+    <form method="post" action="{{ url_for('create_alert_rule') }}" class="inline-form">
+      <input type="text" name="name" placeholder="name" required>
+      <input type="text" name="query" placeholder="SPL query, e.g. severity=critical" required style="flex:1;min-width:260px">
+      <select name="severity">
+        <option value="info">info</option>
+        <option value="warning" selected>warning</option>
+        <option value="critical">critical</option>
+      </select>
+      <label class="muted">every</label>
+      <input type="number" name="interval_seconds" value="300" min="60" style="width:80px">
+      <label class="muted">sec, if &ge;</label>
+      <input type="number" name="trigger_count" value="1" min="1" style="width:60px">
+      <label class="muted">results</label>
+      <input type="text" name="description" placeholder="description (optional)">
+      <button type="submit">Create</button>
+    </form>
+  </section>
+{% endblock %}
